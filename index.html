@@ -510,10 +510,13 @@ async function cargarCatalogo(){
     const dataVariantes = await peticiones[1].value.json();
     variantes = Array.isArray(dataVariantes) ? dataVariantes : [];
     variantesCargadas = true;
+  
   }else{
     variantes = [];
+    variantesCargadas = true;
     console.warn("No se pudo consultar la pestaña Variantes. El catálogo seguirá funcionando con los precios principales.", peticiones[1].reason || peticiones[1].value?.status);
   }
+
 
   mostrarNuevos();
   if(buscadorGlobal.value.trim()) buscarProductos(buscadorGlobal.value);
