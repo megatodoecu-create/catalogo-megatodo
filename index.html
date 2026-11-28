@@ -305,47 +305,64 @@ function normalizar(texto){
 }
 
    
+
 function distanciaEdicionUno(a,b){
   if(Math.abs(a.length-b.length)>1) return 2;
 
-  let i=0,j=0,errores=0;
+  let i=0;
+  let j=0;
+  let errores=0;
 
   while(i<a.length && j<b.length){
     if(a[i]===b[j]){
       i++;
       j++;
-    }else{
-      errores++;
-      if(errores>1) return 2;
+      continue;
+    }
 
-      if(a.length>b.length) i++;
-      else if(b.length>a.length) j++;
-      else{
-        i++;
-        j++;
-      }
+    errores++;
+    if(errores>1) return 2;
+
+    if(a.length>b.length){
+      i++;
+    }else if(b.length>a.length){
+      j++;
+    }else{
+      i++;
+      j++;
     }
   }
 
-  if(i<a.length || j<b.length) errores++;
+  if(i<a.length || j<b.length){
+    errores++;
+  }
 
   return errores;
 }
 
 function palabraCoincideFlexible(busqueda,palabra){
+  if(!busqueda || !palabra) return false;
+
   if(palabra===busqueda) return true;
 
-  // Permite palabras incompletas.
-  if(busqueda.length>=3 && palabra.startsWith(busqueda)) return true;
+  // Permite escribir solo el inicio de una palabra.
+  if(busqueda.length>=3 && palabra.startsWith(busqueda)){
+    return true;
+  }
 
   // Permite una letra equivocada, faltante o adicional.
-  if(busqueda.length>=4 && distanciaEdicionUno(busqueda,palabra)<=1) return true;
+  if(Math.min(busqueda.length,palabra.length)>=3){
+    if(distanciaEdicionUno(busqueda,palabra)<=1){
+      return true;
+    }
+  }
 
   return false;
 }
 
 function textoCoincideFlexible(palabrasBuscadas,contenido){
-  const palabrasCatalogo=normalizar(contenido).split(/\s+/).filter(Boolean);
+  const palabrasCatalogo = normalizar(contenido)
+    .match(/[a-z0-9]+/g) || [];
 
   return palabrasBuscadas.every(busqueda =>
     palabrasCatalogo.some(palabra =>
@@ -353,6 +370,7 @@ function textoCoincideFlexible(palabrasBuscadas,contenido){
     )
   );
 }
+
 
 function escaparHTML(texto){
   return String(texto ?? "").replace(/[&<>"']/g, caracter => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[caracter]));
