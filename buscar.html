@@ -205,23 +205,98 @@ async function cargarProductos(){
 /* =====================================================
    BÚSQUEDA Y RESULTADOS
 ===================================================== */
-function coincideBusqueda(producto, palabras){
+
+function distanciaEdicionBusqueda(a,b){
+  if(Math.abs(a.length-b.length)>2) return 3;
+
+  let anterior = Array.from(
+    {length:b.length+1},
+    (_,i)=>i
+  );
+
+  for(let i=1;i<=a.length;i++){
+    const actual = [i];
+
+    for(let j=1;j<=b.length;j++){
+      const costo = a[i-1] === b[j-1] ? 0 : 1;
+
+      actual[j] = Math.min(
+        actual[j-1]+1,
+        anterior[j]+1,
+        anterior[j-1]+costo
+      );
+    }
+
+    anterior = actual;
+  }
+
+  return anterior[b.length];
+}
+
+function palabraFlexibleBusqueda(busqueda,palabra){
+  if(!busqueda || !palabra) return false;
+
+  function formas(texto){
+    const lista = [texto];
+
+    if(texto.length > 4 && texto.endsWith("es")){
+      lista.push(texto.slice(0,-2));
+    }
+
+    if(texto.length > 3 && texto.endsWith("s")){
+      lista.push(texto.slice(0,-1));
+    }
+
+    return [...new Set(lista)];
+  }
+
+  const formasBusqueda = formas(busqueda);
+  const formasCatalogo = formas(palabra);
+
+  for(const a of formasBusqueda){
+    for(const b of formasCatalogo){
+
+      if(a === b) return true;
+
+      if(a.length >= 3 && b.startsWith(a)) return true;
+
+      if(Math.min(a.length,b.length) >= 3){
+        const limite = Math.max(a.length,b.length) >= 7 ? 2 : 1;
+
+        if(distanciaEdicionBusqueda(a,b) <= limite){
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
+function coincideBusqueda(producto,palabras){
   const variantes = obtenerVariantesDeProducto(producto);
 
   const campos = [
-    normalizar(producto.Nombre),
-    normalizar(obtenerCategoria(producto)),
-    normalizar(producto["Descripción"] ?? producto.Descripcion ?? ""),
-    normalizar(obtenerCodigo(producto)),
-    ...variantes.map(v => normalizar(
+    producto.Nombre,
+    obtenerCategoria(producto),
+    producto["Descripción"] ?? producto.Descripcion ?? "",
+    obtenerCodigo(producto),
+    ...variantes.map(v =>
       v.CodigoVariante ?? v["Código Variante"] ?? ""
-    ))
+    )
   ];
 
-  return palabras.every(palabra =>
-    campos.some(campo => campo.includes(palabra))
+  const palabrasCatalogo = campos
+    .map(campo => normalizar(campo).match(/[a-z0-9]+/g) || [])
+    .flat();
+
+  return palabras.every(busqueda =>
+    palabrasCatalogo.some(palabra =>
+      palabraFlexibleBusqueda(busqueda,palabra)
+    )
   );
 }
+  
 function filtrarProductos(){
   const texto = normalizar(buscador.value);
   if(!texto){
