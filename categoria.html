@@ -255,43 +255,124 @@ const buscador=document.getElementById("buscadorGlobal"),resultados=document.get
   });
 }
 
-function mostrarResultados(){
-  const texto = normalizar(buscador.value);
 
-  if(!texto){
+// Compara palabras aunque tengan pequeños errores de escritura
+function distanciaEdicionCategoria(a, b) {
+  const matriz = Array.from(
+    { length: a.length + 1 },
+    () => Array(b.length + 1).fill(0)
+  );
+
+  for (let i = 0; i <= a.length; i++) matriz[i][0] = i;
+  for (let j = 0; j <= b.length; j++) matriz[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const costo = a[i - 1] === b[j - 1] ? 0 : 1;
+
+      matriz[i][j] = Math.min(
+        matriz[i - 1][j] + 1,
+        matriz[i][j - 1] + 1,
+        matriz[i - 1][j - 1] + costo
+      );
+    }
+  }
+
+  return matriz[a.length][b.length];
+}
+
+function palabraFlexibleCategoria(busqueda, palabra) {
+  if (!busqueda || !palabra) return false;
+
+  if (busqueda === palabra) return true;
+
+  // Reconocer singular y plural
+  const singular = texto => {
+    if (texto.length > 5 && texto.endsWith("es")) {
+      return texto.slice(0, -2);
+    }
+    if (texto.length > 3 && texto.endsWith("s")) {
+      return texto.slice(0, -1);
+    }
+    return texto;
+  };
+
+  const b1 = singular(busqueda);
+  const p1 = singular(palabra);
+
+  if (b1 === p1) return true;
+
+  // Tolerancia a errores ortográficos
+  const mayor = Math.max(b1.length, p1.length);
+
+  if (mayor < 4) return false;
+
+  const limite = mayor >= 7 ? 2 : 1;
+
+  return distanciaEdicionCategoria(b1, p1) <= limite;
+}
+
+function textoCoincideCategoria(textoBuscado, contenido) {
+  const palabras = normalizar(textoBuscado)
+    .match(/[a-z0-9]+/g) || [];
+
+  const palabrasContenido = normalizar(contenido)
+    .match(/[a-z0-9]+/g) || [];
+
+  if (!palabras.length) return false;
+
+  return palabras.every(busqueda =>
+    palabrasContenido.some(palabra =>
+      palabraFlexibleCategoria(busqueda, palabra)
+    )
+  );
+}
+
+function coincideProductoCategoria(p, texto) {
+  const codigoBuscado = normalizar(texto).replace(/[\s-]/g, "");
+
+  const nombre = String(p.Nombre ?? p.nombre ?? "");
+  const descripcion = obtenerDescripcion(p);
+  const codigo = obtenerCodigo(p);
+
+  const variantesProducto = variantesParaBusqueda(p);
+
+  const codigoCoincide =
+    codigoBuscado &&
+    normalizar(codigo).replace(/[\s-]/g, "").includes(codigoBuscado);
+
+  const codigoVarianteCoincide = variantesProducto.some(v => {
+    const codigoVariante = normalizar(
+      v.CodigoVariante ?? v["Código Variante"] ?? ""
+    ).replace(/[\s-]/g, "");
+
+    return codigoVariante && codigoVariante.includes(codigoBuscado);
+  });
+
+  return (
+    codigoCoincide ||
+    codigoVarianteCoincide ||
+    textoCoincideCategoria(texto, nombre + " " + descripcion)
+  );
+}
+
+function mostrarResultados() {
+  const texto = buscador.value.trim();
+
+  if (!texto) {
     resultados.hidden = true;
     resultados.innerHTML = "";
     return;
   }
 
-  const codigoBuscado = texto.replace(/[\s-]/g, "");
+  // IMPORTANTE: buscar solamente dentro de la categoría abierta
+  const encontrados = productosDeCategoria()
+    .filter(p => coincideProductoCategoria(p, texto))
+    .slice(0, 8);
 
-  const encontrados = productos.filter(p => {
-    const nombre = normalizar(p.Nombre);
-    const codigo = normalizar(obtenerCodigo(p));
-    const categoria = normalizar(obtenerCategoriaProducto(p));
-
-    const variantesProducto = variantesParaBusqueda(p);
-
-    const coincideVariante = variantesProducto.some(v => {
-      const codigoVariante = normalizar(
-        v.CodigoVariante ?? v["Código Variante"] ?? ""
-      ).replace(/[\s-]/g, "");
-
-      return codigoVariante && codigoVariante.includes(codigoBuscado);
-    });
-
-    return (
-      nombre.includes(texto) ||
-      codigo.includes(texto) ||
-      categoria.includes(texto) ||
-      coincideVariante
-    );
-  }).slice(0, 8);
-
-  if(!encontrados.length){
+  if (!encontrados.length) {
     resultados.innerHTML =
-      '<div class="resultado">No encontramos productos.</div>';
+      '<div class="resultado">No encontramos productos en esta categoría.</div>';
     resultados.hidden = false;
     return;
   }
@@ -308,7 +389,9 @@ function mostrarResultados(){
           <span>
             ${escaparHTML(p.Nombre || "Producto")}
             <small>
-              ${tieneVariantes ? "Varias presentaciones disponibles" : escaparHTML(p.Precio || "Consultar precio")}
+              ${tieneVariantes
+                ? "Varias presentaciones disponibles"
+                : escaparHTML(p.Precio || "Consultar precio")}
             </small>
           </span>
         </a>
@@ -318,37 +401,55 @@ function mostrarResultados(){
   resultados.hidden = false;
 }
 
+// Filtrar las tarjetas de la categoría al buscar
+function ejecutarBusquedaCategoria() {
+  const texto = buscador.value.trim();
+
+  resultados.hidden = true;
+
+  if (!texto) {
+    mostrarProductos(productosDeCategoria());
+    return;
+  }
+
+  const encontrados = productosDeCategoria()
+    .filter(p => coincideProductoCategoria(p, texto));
+
+  mostrarProductos(encontrados);
+}
+
+
+
 
 /* ============================ CONEXIONES DEL BUSCADOR ============================ */
 
 // Mostrar sugerencias mientras se escribe
 buscador.addEventListener("input", mostrarResultados);
 
-// Buscar al presionar Enter
-buscador.addEventListener("keydown", function(e){
-  if(e.key === "Enter"){
+// Buscar dentro de la categoría al presionar Enter
+buscador.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
     e.preventDefault();
-
-    const texto = buscador.value.trim();
-
-    if(texto){
-      window.location.href = "buscar.html?q=" + encodeURIComponent(texto);
-    }
+    ejecutarBusquedaCategoria();
   }
 
-  if(e.key === "Escape"){
+  if (e.key === "Escape") {
     resultados.hidden = true;
   }
 });
 
-// Buscar al presionar la lupa
-document.getElementById("btnBuscar").addEventListener("click", function(){
-  const texto = buscador.value.trim();
+// Buscar dentro de la categoría al presionar la lupa
+document.getElementById("btnBuscar").addEventListener("click", function() {
+  ejecutarBusquedaCategoria();
+});
 
-  if(texto){
-    window.location.href = "buscar.html?q=" + encodeURIComponent(texto);
+// Cerrar sugerencias al hacer clic fuera del buscador
+document.addEventListener("click", function(e) {
+  if (!e.target.closest(".buscador-header")) {
+    resultados.hidden = true;
   }
 });
+
   
 /* ============================ MENÚ Y BOTONES ============================ */
 const menu=document.getElementById("menuCategorias");document.getElementById("btnMenuCategorias").addEventListener("click",e=>{e.stopPropagation();menu.classList.toggle("abierto");});document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.classList.remove("abierto");});
