@@ -348,17 +348,40 @@ function distanciaEdicionUno(a,b){
 function palabraCoincideFlexible(busqueda,palabra){
   if(!busqueda || !palabra) return false;
 
-  if(palabra===busqueda) return true;
+  if(palabra === busqueda) return true;
 
-  // Reconoce palabras incompletas.
-  if(busqueda.length>=3 && palabra.startsWith(busqueda)){
+  // Reconoce singular y plural.
+  function variantesPlural(texto){
+    const variantes = [texto];
+
+    if(texto.length > 3 && texto.endsWith("s")){
+      variantes.push(texto.slice(0,-1));
+    }
+
+    if(texto.length > 4 && texto.endsWith("es")){
+      variantes.push(texto.slice(0,-2));
+    }
+
+    return variantes;
+  }
+
+  const variantesBusqueda = variantesPlural(busqueda);
+  const variantesCatalogo = variantesPlural(palabra);
+
+  if(variantesBusqueda.some(v => variantesCatalogo.includes(v))){
     return true;
   }
 
-  // Reconoce letras adicionales, faltantes o equivocadas.
-  if(Math.min(busqueda.length,palabra.length)>=3){
-    if(distanciaEdicionUno(busqueda,palabra)<=
-       (Math.max(busqueda.length,palabra.length)>=7 ? 2 : 1)){
+  // Reconoce palabras incompletas.
+  if(busqueda.length >= 3 && palabra.startsWith(busqueda)){
+    return true;
+  }
+
+  // Reconoce letras equivocadas, faltantes o adicionales.
+  if(Math.min(busqueda.length,palabra.length) >= 3){
+    const limite = Math.max(busqueda.length,palabra.length) >= 7 ? 2 : 1;
+
+    if(distanciaEdicionUno(busqueda,palabra) <= limite){
       return true;
     }
   }
