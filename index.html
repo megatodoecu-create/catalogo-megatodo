@@ -306,38 +306,43 @@ function normalizar(texto){
 
    
 
+
 function distanciaEdicionUno(a,b){
-  if(Math.abs(a.length-b.length)>1) return 2;
+  const limite = Math.max(a.length,b.length) >= 7 ? 2 : 1;
 
-  let i=0;
-  let j=0;
-  let errores=0;
-
-  while(i<a.length && j<b.length){
-    if(a[i]===b[j]){
-      i++;
-      j++;
-      continue;
-    }
-
-    errores++;
-    if(errores>1) return 2;
-
-    if(a.length>b.length){
-      i++;
-    }else if(b.length>a.length){
-      j++;
-    }else{
-      i++;
-      j++;
-    }
+  if(Math.abs(a.length-b.length)>limite){
+    return limite+1;
   }
 
-  if(i<a.length || j<b.length){
-    errores++;
+  let anterior = Array.from(
+    {length:b.length+1},
+    (_,i)=>i
+  );
+
+  for(let i=1;i<=a.length;i++){
+    const actual = [i];
+    let minimo = i;
+
+    for(let j=1;j<=b.length;j++){
+      const costo = a[i-1]===b[j-1] ? 0 : 1;
+
+      actual[j] = Math.min(
+        actual[j-1]+1,
+        anterior[j]+1,
+        anterior[j-1]+costo
+      );
+
+      minimo = Math.min(minimo,actual[j]);
+    }
+
+    if(minimo>limite){
+      return limite+1;
+    }
+
+    anterior = actual;
   }
 
-  return errores;
+  return anterior[b.length];
 }
 
 function palabraCoincideFlexible(busqueda,palabra){
@@ -345,14 +350,15 @@ function palabraCoincideFlexible(busqueda,palabra){
 
   if(palabra===busqueda) return true;
 
-  // Permite escribir solo el inicio de una palabra.
+  // Reconoce palabras incompletas.
   if(busqueda.length>=3 && palabra.startsWith(busqueda)){
     return true;
   }
 
-  // Permite una letra equivocada, faltante o adicional.
+  // Reconoce letras adicionales, faltantes o equivocadas.
   if(Math.min(busqueda.length,palabra.length)>=3){
-    if(distanciaEdicionUno(busqueda,palabra)<=1){
+    if(distanciaEdicionUno(busqueda,palabra)<=
+       (Math.max(busqueda.length,palabra.length)>=7 ? 2 : 1)){
       return true;
     }
   }
@@ -370,6 +376,7 @@ function textoCoincideFlexible(palabrasBuscadas,contenido){
     )
   );
 }
+
 
 
 function escaparHTML(texto){
