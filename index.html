@@ -612,6 +612,58 @@ function mostrarNuevos(){
 const buscadorGlobal = document.getElementById("buscadorGlobal");
 const resultadosBusqueda = document.getElementById("resultadosBusqueda");
 function compactarCodigo(texto){return normalizar(texto).replace(/[\s-]/g,"");}
+   function buscarCoincidenciasCodigoExacto(texto){
+  const codigo = compactarCodigo(texto);
+  if(!codigo || !/\d/.test(codigo)) return [];
+
+  const encontrados = [];
+
+  // Códigos principales
+  productos.forEach(p => {
+    if(compactarCodigo(obtenerCodigoProducto(p)) === codigo){
+      encontrados.push({
+        producto:p,
+        codigoVariante:""
+      });
+    }
+  });
+
+  // Códigos de variantes
+  variantes.forEach(v => {
+    const codigoVariante = compactarCodigo(
+      v.CodigoVariante ??
+      v["Código Variante"] ??
+      v.Codigo ??
+      v["Código"] ??
+      v.codigo ??
+      ""
+    );
+
+    if(codigoVariante !== codigo) return;
+
+    const producto = buscarProductoDeVariante(v);
+    if(!producto) return;
+
+    if(!encontrados.some(x =>
+      x.producto === producto &&
+      compactarCodigo(x.codigoVariante) === codigo
+    )){
+      encontrados.push({
+        producto:producto,
+        codigoVariante:String(
+          v.CodigoVariante ??
+          v["Código Variante"] ??
+          v.Codigo ??
+          v["Código"] ??
+          v.codigo ??
+          ""
+        ).trim()
+      });
+    }
+  });
+
+  return encontrados;
+}
 function crearResultadoBusqueda(p){
   const fila = document.createElement("div");
   fila.className = "resultado";
@@ -666,62 +718,65 @@ function buscarProductos(texto){
     return;
   }
 
-  const palabras = busqueda.split(/\s+/).filter(Boolean);
-  const codigoBuscado = compactarCodigo(texto);
+  resultadosBusqueda.innerHTML = "";
 
-  const filtrados = productos.map(p => {
-    const variantesProducto = obtenerVariantesProducto(p);
+  // SI TIENE NÚMEROS: SOLO BUSCAR CÓDIGOS EXACTOS
+  if(/\d/.test(texto)){
+    const exactos = buscarCoincidenciasCodigoExacto(texto);
 
-    const nombre = normalizar(p.Nombre || "");
-
-const contenido = normalizar([
-  p.Nombre || "",
-  p.Categoria || p.Categoría || "",
-  p.Descripción || p.Descripcion || ""
-].join(" "));
-
-const coincideTexto = textoCoincideFlexible(palabras,contenido);
-
-    const codigoProducto = compactarCodigo(obtenerCodigoProducto(p));
-
-    const coincideCodigoProducto =
-      codigoBuscado &&
-      codigoProducto &&
-  codigoProducto === codigoBuscado;
-
-    const coincideCodigoVariante = variantesProducto.some(v => {
-      const codigoVariante = compactarCodigo(
-        v.CodigoVariante ?? v["Código Variante"] ?? ""
-      );
-
-      return codigoBuscado &&
-        codigoVariante &&
-    codigoVariante === codigoBuscado;
-    });
-
-    if(!coincideTexto && !coincideCodigoProducto && !coincideCodigoVariante){
-      return null;
+    if(!exactos.length){
+      resultadosBusqueda.innerHTML =
+        '<div class="resultado-vacio">No encontramos ese código exacto.</div>';
+      resultadosBusqueda.style.display = "block";
+      return;
     }
 
-    let prioridad = 0;
+    exactos.forEach(resultado => {
+      const fila = crearResultadoBusqueda(resultado.producto);
+      const enlace = fila.querySelector("a");
 
-    if(coincideCodigoProducto || coincideCodigoVariante) prioridad = 3;
-    else if(nombre === busqueda) prioridad = 2;
-    else if(coincideTexto) prioridad = 1;
+      enlace.href = obtenerUrlFichaProducto(
+        resultado.producto,
+        resultado.codigoVariante
+      );
 
-    return {producto:p,prioridad};
+      resultadosBusqueda.appendChild(fila);
+    });
+
+    resultadosBusqueda.style.display = "block";
+    return;
+  }
+
+  // BÚSQUEDA FLEXIBLE POR NOMBRE Y CATEGORÍA
+  const palabras = busqueda.split(/\s+/).filter(Boolean);
+
+  const filtrados = productos.map(p => {
+    const nombre = normalizar(p.Nombre || "");
+
+    const contenido = normalizar([
+      p.Nombre || "",
+      p.Categoria || p.Categoría || "",
+      p.Descripción || p.Descripcion || ""
+    ].join(" "));
+
+    const coincideTexto = textoCoincideFlexible(
+      palabras,
+      contenido
+    );
+
+    if(!coincideTexto) return null;
+
+    return {
+      producto:p,
+      prioridad:nombre === busqueda ? 2 : 1
+    };
   }).filter(Boolean);
 
   filtrados.sort((a,b) => b.prioridad-a.prioridad);
 
-  resultadosBusqueda.innerHTML = "";
-
   if(!filtrados.length){
-    const vacio = document.createElement("div");
-    vacio.className = "resultado-vacio";
-    vacio.textContent =
-      "No encontramos productos con ese nombre o código.";
-    resultadosBusqueda.appendChild(vacio);
+    resultadosBusqueda.innerHTML =
+      '<div class="resultado-vacio">No encontramos productos con ese nombre.</div>';
     resultadosBusqueda.style.display = "block";
     return;
   }
@@ -739,7 +794,26 @@ const coincideTexto = textoCoincideFlexible(palabras,contenido);
 buscadorGlobal.addEventListener("input",function(){buscarProductos(this.value);});
 function ejecutarBusquedaTexto(){
   const texto = buscadorGlobal.value.trim();
-  if(texto) window.location.href = "buscar.html?q=" + encodeURIComponent(texto);
+
+  if(!texto) return;
+
+  if(/\d/.test(texto)){
+    const exactos = buscarCoincidenciasCodigoExacto(texto);
+
+    if(exactos.length){
+      window.location.href = obtenerUrlFichaProducto(
+        exactos[0].producto,
+        exactos[0].codigoVariante
+      );
+    }else{
+      buscarProductos(texto);
+    }
+
+    return;
+  }
+
+  window.location.href =
+    "buscar.html?q=" + encodeURIComponent(texto);
 }
 buscadorGlobal.addEventListener("keydown",function(e){if(e.key === "Enter"){e.preventDefault();ejecutarBusquedaTexto();}});
 document.addEventListener("click",function(e){if(!e.target.closest(".buscador-header")) resultadosBusqueda.style.display="none";});
