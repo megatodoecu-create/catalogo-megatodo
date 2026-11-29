@@ -348,6 +348,11 @@ function distanciaEdicionUno(a,b){
 function palabraCoincideFlexible(busqueda,palabra){
   if(!busqueda || !palabra) return false;
 
+  // LOS NÚMEROS DEBEN COINCIDIR EXACTAMENTE
+  if(/^\d+$/.test(busqueda)){
+    return palabra === busqueda;
+  }
+
   function formas(texto){
     const lista = [texto];
 
