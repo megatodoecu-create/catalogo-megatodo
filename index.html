@@ -674,24 +674,20 @@ function buscarProductos(texto){
 
     const nombre = normalizar(p.Nombre || "");
 
-    const contenido = normalizar([
-      p.Nombre || "",
-      p.Categoria || p.Categoría || "",
-      p.Descripción || p.Descripcion || "",
-      obtenerCodigoProducto(p),
-      ...variantesProducto.map(v =>
-        v.CodigoVariante ?? v["Código Variante"] ?? ""
-      )
-    ].join(" "));
+const contenido = normalizar([
+  p.Nombre || "",
+  p.Categoria || p.Categoría || "",
+  p.Descripción || p.Descripcion || ""
+].join(" "));
 
-    const coincideTexto = textoCoincideFlexible(palabras,contenido);
+const coincideTexto = textoCoincideFlexible(palabras,contenido);
 
     const codigoProducto = compactarCodigo(obtenerCodigoProducto(p));
 
     const coincideCodigoProducto =
       codigoBuscado &&
       codigoProducto &&
-      codigoProducto.includes(codigoBuscado);
+  codigoProducto === codigoBuscado;
 
     const coincideCodigoVariante = variantesProducto.some(v => {
       const codigoVariante = compactarCodigo(
@@ -700,7 +696,7 @@ function buscarProductos(texto){
 
       return codigoBuscado &&
         codigoVariante &&
-        codigoVariante.includes(codigoBuscado);
+    codigoVariante === codigoBuscado;
     });
 
     if(!coincideTexto && !coincideCodigoProducto && !coincideCodigoVariante){
