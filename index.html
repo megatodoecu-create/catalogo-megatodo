@@ -612,15 +612,26 @@ function mostrarNuevos(){
 const buscadorGlobal = document.getElementById("buscadorGlobal");
 const resultadosBusqueda = document.getElementById("resultadosBusqueda");
 function compactarCodigo(texto){return normalizar(texto).replace(/[\s-]/g,"");}
-   function buscarCoincidenciasCodigoExacto(texto){
+
+
+function buscarCoincidenciasCodigoExacto(texto){
   const codigo = compactarCodigo(texto);
   if(!codigo || !/\d/.test(codigo)) return [];
 
   const encontrados = [];
 
-  // Códigos principales
+  // Códigos principales y códigos escritos dentro del nombre.
   productos.forEach(p => {
-    if(compactarCodigo(obtenerCodigoProducto(p)) === codigo){
+    const codigoPrincipal = compactarCodigo(obtenerCodigoProducto(p));
+
+    const codigosEnNombre = (
+      String(p.Nombre || "").match(/[a-zA-Z]*\d+[a-zA-Z0-9]*/g) || []
+    ).map(c => compactarCodigo(c));
+
+    if(
+      codigoPrincipal === codigo ||
+      codigosEnNombre.includes(codigo)
+    ){
       encontrados.push({
         producto:p,
         codigoVariante:""
@@ -628,7 +639,7 @@ function compactarCodigo(texto){return normalizar(texto).replace(/[\s-]/g,"");}
     }
   });
 
-  // Códigos de variantes
+  // Códigos de variantes.
   variantes.forEach(v => {
     const codigoVariante = compactarCodigo(
       v.CodigoVariante ??
@@ -664,6 +675,8 @@ function compactarCodigo(texto){return normalizar(texto).replace(/[\s-]/g,"");}
 
   return encontrados;
 }
+
+   
 function crearResultadoBusqueda(p){
   const fila = document.createElement("div");
   fila.className = "resultado";
