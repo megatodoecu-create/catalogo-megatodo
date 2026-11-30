@@ -328,6 +328,7 @@ function textoCoincideCategoria(textoBuscado, contenido) {
   );
 }
 
+
 function coincideProductoCategoria(p, texto) {
   const codigoBuscado = normalizar(texto).replace(/[\s-]/g, "");
 
@@ -337,24 +338,44 @@ function coincideProductoCategoria(p, texto) {
 
   const variantesProducto = variantesParaBusqueda(p);
 
-  const codigoCoincide =
-    codigoBuscado &&
-    normalizar(codigo).replace(/[\s-]/g, "").includes(codigoBuscado);
+  // Si la búsqueda contiene números, exigir coincidencia exacta del código.
+  if (/\d/.test(codigoBuscado)) {
+    // Código de la columna Código.
+    const codigoPrincipal = normalizar(codigo).replace(/[\s-]/g, "");
 
-  const codigoVarianteCoincide = variantesProducto.some(v => {
-    const codigoVariante = normalizar(
-      v.CodigoVariante ?? v["Código Variante"] ?? ""
-    ).replace(/[\s-]/g, "");
+    // Códigos escritos dentro del nombre del producto.
+    const codigosEnNombre = (
+      nombre.match(/[a-zA-Z]*\d+[a-zA-Z0-9]*/g) || []
+    ).map(c => normalizar(c).replace(/[\s-]/g, ""));
 
-    return codigoVariante && codigoVariante.includes(codigoBuscado);
-  });
+    // Códigos de las variantes.
+    const codigoVarianteCoincide = variantesProducto.some(v => {
+      const codigoVariante = normalizar(
+        v.CodigoVariante ??
+        v["Código Variante"] ??
+        v.Codigo ??
+        v["Código"] ??
+        v.codigo ??
+        ""
+      ).replace(/[\s-]/g, "");
 
-  return (
-    codigoCoincide ||
-    codigoVarianteCoincide ||
-    textoCoincideCategoria(texto, nombre + " " + descripcion)
+      return codigoVariante === codigoBuscado;
+    });
+
+    return (
+      codigoPrincipal === codigoBuscado ||
+      codigosEnNombre.includes(codigoBuscado) ||
+      codigoVarianteCoincide
+    );
+  }
+
+  // Si es una búsqueda por palabras, conservar la búsqueda flexible.
+  return textoCoincideCategoria(
+    texto,
+    nombre + " " + descripcion
   );
 }
+
 
 function mostrarResultados() {
   const texto = buscador.value.trim();
