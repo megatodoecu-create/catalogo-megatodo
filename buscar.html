@@ -273,29 +273,62 @@ function palabraFlexibleBusqueda(busqueda,palabra){
   return false;
 }
 
+
 function coincideBusqueda(producto,palabras){
   const variantes = obtenerVariantesDeProducto(producto);
 
-  const campos = [
+  // Códigos que pueden estar escritos dentro del nombre,
+  // en la columna Código o en las variantes.
+  const camposCodigo = [
     producto.Nombre,
-    obtenerCategoria(producto),
-    producto["Descripción"] ?? producto.Descripcion ?? "",
     obtenerCodigo(producto),
     ...variantes.map(v =>
-      v.CodigoVariante ?? v["Código Variante"] ?? ""
+      v.CodigoVariante ??
+      v["Código Variante"] ??
+      ""
     )
   ];
 
-  const palabrasCatalogo = campos
+  // Extraemos los códigos que contienen números: PJ279, AB123, etc.
+  const codigosCatalogo = camposCodigo
+    .map(campo => normalizar(campo).match(/[a-z]*\d+[a-z0-9]*/g) || [])
+    .flat()
+    .map(codigo => codigo.replace(/[^a-z0-9]/g,""));
+
+  // Si escribes un código, debe coincidir exactamente.
+  const palabrasCodigo = palabras.filter(palabra => /\d/.test(palabra));
+
+  if(palabrasCodigo.length){
+    const coincideCodigo = palabrasCodigo.every(busqueda => {
+      const codigoBuscado = busqueda.replace(/[^a-z0-9]/g,"");
+      return codigosCatalogo.includes(codigoBuscado);
+    });
+
+    if(!coincideCodigo) return false;
+  }
+
+  // Las palabras normales conservan la búsqueda flexible.
+  const palabrasTexto = palabras.filter(palabra => !/\d/.test(palabra));
+
+  if(!palabrasTexto.length) return true;
+
+  const camposTexto = [
+    producto.Nombre,
+    obtenerCategoria(producto),
+    producto["Descripción"] ?? producto.Descripcion ?? ""
+  ];
+
+  const palabrasCatalogo = camposTexto
     .map(campo => normalizar(campo).match(/[a-z0-9]+/g) || [])
     .flat();
 
-  return palabras.every(busqueda =>
+  return palabrasTexto.every(busqueda =>
     palabrasCatalogo.some(palabra =>
       palabraFlexibleBusqueda(busqueda,palabra)
     )
   );
 }
+
   
 function filtrarProductos(){
   const texto = normalizar(buscador.value);
