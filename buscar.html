@@ -80,9 +80,10 @@
 /* =====================================================
    CONFIGURACIÓN Y DATOS
 ===================================================== */
-const ID_HOJA = "1r9dXj_AOXk5ejaGjLxDLA0aY1h0eD0-FNewslUkH0eU";
-const URL_SHEET = `https://opensheet.elk.sh/${ID_HOJA}/Megatodo`;
-const URL_VARIANTES = `https://opensheet.elk.sh/${ID_HOJA}/Variantes`;
+const URL_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=0&single=true&output=csv";
+
+const URL_VARIANTES = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=1711881359&single=true&output=csv";
+
 const NUMERO_WHATSAPP = "593990924437";
 let productosGlobal = [];
 let productosListos = false;
@@ -91,6 +92,82 @@ let variantesCargadas = false;
 let variantesIds = new Set();
 let variantesCodigos = new Set();
 
+
+function repararTextoCSV(texto) {
+  try {
+    if (/Ã.|Â./.test(texto)) {
+      return decodeURIComponent(escape(texto));
+    }
+  } catch (e) {}
+  return texto;
+}
+
+function convertirCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, "");
+
+  const filas = [];
+  let fila = [];
+  let campo = "";
+  let dentroComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const caracter = texto[i];
+    const siguiente = texto[i + 1];
+
+    if (caracter === '"') {
+      if (dentroComillas && siguiente === '"') {
+        campo += '"';
+        i++;
+      } else {
+        dentroComillas = !dentroComillas;
+      }
+    } else if (caracter === "," && !dentroComillas) {
+      fila.push(campo);
+      campo = "";
+    } else if (
+      (caracter === "\n" || caracter === "\r") &&
+      !dentroComillas
+    ) {
+      if (caracter === "\r" && siguiente === "\n") i++;
+
+      fila.push(campo);
+
+      if (fila.some(v => v.trim() !== "")) {
+        filas.push(fila);
+      }
+
+      fila = [];
+      campo = "";
+    } else {
+      campo += caracter;
+    }
+  }
+
+  fila.push(campo);
+
+  if (fila.some(v => v.trim() !== "")) {
+    filas.push(fila);
+  }
+
+  if (!filas.length) return [];
+
+  const encabezados = filas[0].map(h =>
+    repararTextoCSV(h).trim().replace(/\s+/g, " ")
+  );
+
+  return filas.slice(1).map(fila => {
+    const producto = {};
+
+    encabezados.forEach((encabezado, i) => {
+      producto[encabezado] = repararTextoCSV(
+        fila[i] || ""
+      ).trim();
+    });
+
+    return producto;
+  });
+}
+  
 function normalizar(texto){
   return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 }
@@ -141,64 +218,113 @@ const resultadosBusqueda = document.getElementById("resultadosBusqueda");
 /* =====================================================
    CARGAR PRODUCTOS Y VARIANTES
 ===================================================== */
-async function cargarProductos(){
-  productosContenedor.innerHTML = `<div class="mensaje-inicial"><div class="icono">⏳</div>Cargando productos...</div>`;
+async function cargarProductos() {
+  productosContenedor.innerHTML = `
+    <div class="mensaje-inicial">
+      <div class="icono">⏳</div>
+      Cargando productos...
+    </div>`;
+
   productosListos = false;
-  try{
-    // Cargamos las dos hojas en paralelo para que la tienda no dependa de que
-    // terminen de descargarse las fotografías para mostrar los resultados.
+
+  try {
     const [resultadoProductos, respuestaVariantes] = await Promise.all([
-      fetch(URL_SHEET, {cache:"no-store"}),
-      fetch(URL_VARIANTES, {cache:"no-store"}).catch(error => ({ok:false, error}))
+      fetch(URL_SHEET, { cache: "no-store" }),
+      fetch(URL_VARIANTES, { cache: "no-store" }).catch(error => ({
+        ok: false,
+        error
+      }))
     ]);
 
-    if(!resultadoProductos.ok) throw new Error("No se pudo cargar la hoja Megatodo.");
-    const datosProductos = await resultadoProductos.json();
-    productosGlobal = Array.isArray(datosProductos) ? datosProductos : [];
+    if (!resultadoProductos.ok) {
+      throw new Error("No se pudo cargar la hoja Megatodo.");
+    }
 
+    // Cargar productos desde el CSV publicado
+    const textoProductos = await resultadoProductos.text();
+    productosGlobal = convertirCSV(textoProductos);
+
+    // Reiniciar datos de variantes
     variantesGlobal = [];
     variantesIds = new Set();
     variantesCodigos = new Set();
     variantesCargadas = false;
 
-    if(respuestaVariantes && respuestaVariantes.ok){
-      try{
-        const datosVariantes = await respuestaVariantes.json();
-        variantesGlobal = Array.isArray(datosVariantes) ? datosVariantes : [];
+    // Cargar variantes desde su propio CSV
+    if (respuestaVariantes && respuestaVariantes.ok) {
+      try {
+        const textoVariantes = await respuestaVariantes.text();
+
+        variantesGlobal = convertirCSV(textoVariantes);
+
         variantesGlobal.forEach(v => {
-          const id = String(v.IdProducto ?? v.idProducto ?? "").trim();
-          const codigo = String(v.CodigoProducto ?? v.CódigoProducto ?? "").trim();
-          const tamano = String(v.Tamaño ?? v.Tamano ?? "").trim();
-          if(!tamano) return;
-          if(id) variantesIds.add(id);
-          if(codigo) variantesCodigos.add(codigo);
+          const id = String(
+            v.IdProducto ?? v.idProducto ?? ""
+          ).trim();
+
+          const codigo = String(
+            v.CodigoProducto ?? v.CódigoProducto ?? ""
+          ).trim();
+
+          const tamano = String(
+            v.Tamaño ?? v.Tamano ?? ""
+          ).trim();
+
+          if (!tamano) return;
+
+          if (id) variantesIds.add(id);
+          if (codigo) variantesCodigos.add(codigo);
         });
+
         variantesCargadas = true;
-      }catch(errorVariantes){
-        console.warn("No se pudo leer la pestaña Variantes.", errorVariantes);
+
+        console.log("Variantes cargadas:", variantesGlobal.length);
+
+      } catch (errorVariantes) {
+        console.warn(
+          "No se pudo leer la pestaña Variantes.",
+          errorVariantes
+        );
       }
-    }else{
-      console.warn("No se pudo consultar la pestaña Variantes.", respuestaVariantes?.error || "Respuesta no disponible");
+    } else {
+      console.warn(
+        "No se pudo consultar la pestaña Variantes.",
+        respuestaVariantes?.error || "Respuesta no disponible"
+      );
     }
+
+    console.log("Productos cargados:", productosGlobal.length);
 
     productosListos = true;
 
     const parametros = new URLSearchParams(window.location.search);
     const busquedaInicial = parametros.get("q") || "";
-    if(busquedaInicial) buscador.value = busquedaInicial;
 
-    // Vuelve a procesar lo que la persona haya escrito mientras cargaba la hoja.
-    // La búsqueda no espera a que las imágenes terminen de descargar.
-    if(buscador.value.trim()){
+    if (busquedaInicial) {
+      buscador.value = busquedaInicial;
+    }
+
+    if (buscador.value.trim()) {
       mostrarSugerencias(buscador.value);
       filtrarProductos();
-    }else{
-      productosContenedor.innerHTML = `<div class="mensaje-inicial"><div class="icono">🔎</div>Escribe el nombre de un producto para comenzar la búsqueda.</div>`;
+    } else {
+      productosContenedor.innerHTML = `
+        <div class="mensaje-inicial">
+          <div class="icono">🔎</div>
+          Escribe el nombre de un producto para comenzar la búsqueda.
+        </div>`;
     }
-  }catch(error){
+
+  } catch (error) {
     console.error(error);
+
     productosListos = false;
-    productosContenedor.innerHTML = `<div class="sin-resultados">No se pudo cargar el catálogo.<br><br><strong>Intenta nuevamente.</strong></div>`;
+
+    productosContenedor.innerHTML = `
+      <div class="sin-resultados">
+        No se pudo cargar el catálogo.<br><br>
+        <strong>Intenta nuevamente.</strong>
+      </div>`;
   }
 }
 
