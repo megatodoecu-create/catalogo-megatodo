@@ -291,9 +291,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:var(-
 /* =====================================================
    CATÁLOGO MEGATODO
 ===================================================== */
-const ID_HOJA = "1r9dXj_AOXk5ejaGjLxDLA0aY1h0eD0-FNewslUkH0eU";
-const URL_PRODUCTOS = `https://opensheet.elk.sh/${ID_HOJA}/Megatodo`;
-const URL_VARIANTES = `https://opensheet.elk.sh/${ID_HOJA}/Variantes`;
+const URL_PRODUCTOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=0&single=true&output=csv";
+
+const URL_VARIANTES = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=1711881359&single=true&output=csv";
 const NUMERO_WHATSAPP = "593990924437";
 let productos = [];
 let variantes = [];
@@ -518,41 +518,138 @@ function varianteMenorPrecio(lista){
   return candidatos.sort((a,b) => convertirPrecio(a.Precio) - convertirPrecio(b.Precio))[0] || null;
 }
 
+   
+function repararTextoCSV(texto) {
+  try {
+    if (/Ã.|Â./.test(texto)) {
+      return decodeURIComponent(
+        escape(texto)
+      );
+    }
+  } catch (e) {}
+
+  return texto;
+}
+
+function convertirCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, "");
+
+  const filas = [];
+  let fila = [];
+  let campo = "";
+  let dentroComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const caracter = texto[i];
+    const siguiente = texto[i + 1];
+
+    if (caracter === '"') {
+      if (dentroComillas && siguiente === '"') {
+        campo += '"';
+        i++;
+      } else {
+        dentroComillas = !dentroComillas;
+      }
+    } else if (caracter === "," && !dentroComillas) {
+      fila.push(campo);
+      campo = "";
+    } else if (
+      (caracter === "\n" || caracter === "\r") &&
+      !dentroComillas
+    ) {
+      if (caracter === "\r" && siguiente === "\n") i++;
+
+      fila.push(campo);
+      if (fila.some(v => v.trim() !== "")) filas.push(fila);
+
+      fila = [];
+      campo = "";
+    } else {
+      campo += caracter;
+    }
+  }
+
+  fila.push(campo);
+  if (fila.some(v => v.trim() !== "")) filas.push(fila);
+
+  if (!filas.length) return [];
+
+  const encabezados = filas[0].map(h =>
+    repararTextoCSV(h).trim().replace(/\s+/g, " ")
+  );
+
+  return filas.slice(1).map(fila => {
+    const producto = {};
+
+    encabezados.forEach((encabezado, i) => {
+      producto[encabezado] = repararTextoCSV(
+        fila[i] || ""
+      ).trim();
+    });
+
+    return producto;
+  });
+}
+
+
 /* =====================================================
    CARGAR PRODUCTOS Y VARIANTES
    El buscador se vuelve a dibujar cuando terminan de llegar
    los datos, incluso si el cliente ya escribió una búsqueda.
 ===================================================== */
-async function cargarCatalogo(){
+
+async function cargarCatalogo() {
   const peticiones = await Promise.allSettled([
-    fetch(URL_PRODUCTOS, {cache:"no-store"}),
-    fetch(URL_VARIANTES, {cache:"no-store"})
+    fetch(URL_PRODUCTOS, { cache: "no-store" }),
+    fetch(URL_VARIANTES, { cache: "no-store" })
   ]);
 
-  if(peticiones[0].status === "fulfilled" && peticiones[0].value.ok){
-    const data = await peticiones[0].value.json();
-    productos = Array.isArray(data) ? data : [];
+  if (
+    peticiones[0].status === "fulfilled" &&
+    peticiones[0].value.ok
+  ) {
+    const texto = await peticiones[0].value.text();
+    productos = convertirCSV(texto);
     productosCargados = true;
-  }else{
-    console.error("No se pudo cargar la hoja Megatodo.", peticiones[0].reason || peticiones[0].value?.status);
+
+    console.log("Productos cargados:", productos.length);
+  } else {
+    console.error(
+      "No se pudo cargar la hoja Megatodo.",
+      peticiones[0].reason ||
+      peticiones[0].value?.status
+    );
   }
 
-  if(peticiones[1].status === "fulfilled" && peticiones[1].value.ok){
-    const dataVariantes = await peticiones[1].value.json();
-    variantes = Array.isArray(dataVariantes) ? dataVariantes : [];
+  if (
+    peticiones[1].status === "fulfilled" &&
+    peticiones[1].value.ok
+  ) {
+    const textoVariantes = await peticiones[1].value.text();
+    variantes = convertirCSV(textoVariantes);
     variantesCargadas = true;
-  
-  }else{
+
+    console.log("Variantes cargadas:", variantes.length);
+  } else {
     variantes = [];
     variantesCargadas = true;
-    console.warn("No se pudo consultar la pestaña Variantes. El catálogo seguirá funcionando con los precios principales.", peticiones[1].reason || peticiones[1].value?.status);
+
+    console.warn(
+      "No se pudo consultar la pestaña Variantes.",
+      peticiones[1].reason ||
+      peticiones[1].value?.status
+    );
   }
 
-
   mostrarNuevos();
-  if(buscadorGlobal.value.trim()) buscarProductos(buscadorGlobal.value);
+
+  if (buscadorGlobal.value.trim()) {
+    buscarProductos(buscadorGlobal.value);
+  }
 }
+
 cargarCatalogo();
+
 
 /* =====================================================
    NUEVOS INGRESOS
