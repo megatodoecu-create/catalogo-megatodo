@@ -74,9 +74,10 @@
 <button id="btnArriba" type="button" aria-label="Volver arriba">↑</button>
 <script>
 /* ======================== CONFIGURACIÓN ======================== */
-const ID_HOJA = "1r9dXj_AOXk5ejaGjLxDLA0aY1h0eD0-FNewslUkH0eU";
-const URL_SHEET = `https://opensheet.elk.sh/${ID_HOJA}/Megatodo`;
-const URL_VARIANTES = `https://opensheet.elk.sh/${ID_HOJA}/Variantes`;
+const URL_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=0&single=true&output=csv";
+
+const URL_VARIANTES = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSK9r_Zi7dxB7Kuqhb2VFv-zzTTpkdkL14s9b5LeLxwBygAb_ZRe37_bP8iYj06OmmgcMC9qUfGXWHe/pub?gid=1711881359&single=true&output=csv";
+
 const NUMERO_WHATSAPP = "593990924437";
 
 let productos = [];
@@ -84,6 +85,81 @@ let productoActual = null;
 let variantesProducto = [];
 let varianteActual = null;
 let errorCargaVariantes = false;
+
+  function repararTextoCSV(texto) {
+  try {
+    if (/Ã.|Â./.test(texto)) {
+      return decodeURIComponent(escape(texto));
+    }
+  } catch (e) {}
+  return texto;
+}
+
+function convertirCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, "");
+
+  const filas = [];
+  let fila = [];
+  let campo = "";
+  let dentroComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const caracter = texto[i];
+    const siguiente = texto[i + 1];
+
+    if (caracter === '"') {
+      if (dentroComillas && siguiente === '"') {
+        campo += '"';
+        i++;
+      } else {
+        dentroComillas = !dentroComillas;
+      }
+    } else if (caracter === "," && !dentroComillas) {
+      fila.push(campo);
+      campo = "";
+    } else if (
+      (caracter === "\n" || caracter === "\r") &&
+      !dentroComillas
+    ) {
+      if (caracter === "\r" && siguiente === "\n") i++;
+
+      fila.push(campo);
+
+      if (fila.some(v => v.trim() !== "")) {
+        filas.push(fila);
+      }
+
+      fila = [];
+      campo = "";
+    } else {
+      campo += caracter;
+    }
+  }
+
+  fila.push(campo);
+
+  if (fila.some(v => v.trim() !== "")) {
+    filas.push(fila);
+  }
+
+  if (!filas.length) return [];
+
+  const encabezados = filas[0].map(h =>
+    repararTextoCSV(h).trim().replace(/\s+/g, " ")
+  );
+
+  return filas.slice(1).map(fila => {
+    const producto = {};
+
+    encabezados.forEach((encabezado, i) => {
+      producto[encabezado] = repararTextoCSV(
+        fila[i] || ""
+      ).trim();
+    });
+
+    return producto;
+  });
+}
 
 function normalizar(texto){
   return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -157,7 +233,7 @@ async function cargarProductos(){
   try{
     const respuesta = await fetch(URL_SHEET,{cache:"no-store"});
     if(!respuesta.ok) throw new Error("No se pudo cargar el catálogo.");
-    productos = await respuesta.json();
+  productos = convertirCSV(await respuesta.text());
 
     productoActual = null;
 
@@ -176,7 +252,7 @@ async function cargarProductos(){
     if(!productoActual && varianteURL){
       const respuestaVariantes = await fetch(URL_VARIANTES,{cache:"no-store"});
       if(respuestaVariantes.ok){
-        const filas = await respuestaVariantes.json();
+       const filas = convertirCSV(await respuestaVariantes.text());
         const variante = filas.find(v =>
           compactarCodigo(obtenerCodigoVariante(v)) === compactarCodigo(varianteURL)
         );
@@ -221,7 +297,7 @@ async function cargarVariantesProducto(){
     const respuesta = await fetch(URL_VARIANTES,{cache:"no-store"});
     if(!respuesta.ok) throw new Error("No se pudo consultar la pestaña Variantes.");
 
-    const filas = await respuesta.json();
+    const filas = convertirCSV(await respuesta.text());
     const id = obtenerIdProducto(productoActual);
     const codigo = obtenerCodigo(productoActual);
 
