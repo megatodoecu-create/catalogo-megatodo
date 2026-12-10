@@ -21,9 +21,28 @@
 .producto-precio-contenedor{
   display:flex;
   align-items:flex-start;
-  gap:8px;
+  justify-content:flex-start;
+  gap:16px;
   min-width:0;
   flex:1;
+}
+
+.producto-precio-bloque{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+  min-width:0;
+}
+
+.precio-etiqueta{
+  font-size:10px;
+  line-height:1.3;
+  white-space:normal;
+}
+
+.precio-mayorista{
+  font-size:18px;
 }
 .producto-precio-bloque{
   display:flex;
@@ -60,7 +79,7 @@
 @media(max-width:650px){.header{min-height:105px;padding:7px 9px;gap:7px}.marca-megatodo{width:130px}.logo-megatodo{height:31px}.logo-letra{font-size:29px;letter-spacing:-3px}.eslogan{font-size:8px;margin:2px 0 2px 3px}.sonrisa-megatodo{transform:scale(.60);transform-origin:left top;margin-left:39px;margin-bottom:-2px}.menu-categorias{position:absolute;left:9px;bottom:5px}.btn-menu{height:28px;padding:0 10px;font-size:10px;gap:5px}.btn-menu-icono{font-size:15px}.menu-flecha{font-size:13px}.menu-desplegable{top:34px;width:215px}.buscador-header{margin-left:3px;margin-right:3px}.buscador-header input{height:40px;padding-left:13px;padding-right:47px;font-size:12px}.buscador-header button{width:34px;height:34px;top:3px;right:3px;font-size:16px}.btn-carrito-global{width:45px;height:45px;font-size:22px}#cartCount{min-width:21px;height:21px;font-size:10px}.hero-categoria{min-height:135px;padding:18px 10px}.hero-pequeno{font-size:21px}.hero-grande{font-size:39px}.contenedor-productos{padding:18px 9px 25px}.titulo-productos{font-size:20px;padding:9px 25px}.subtitulo-productos{font-size:12px}.productos-grid{grid-template-columns:repeat(2,1fr);gap:10px}.producto-card{padding:7px;border-radius:13px}.producto-imagen{height:150px}.producto-card h3{font-size:12px;margin:8px 3px 5px}.producto-detalle{font-size:10px;margin:4px 3px}.producto-descripcion{font-size:10px;margin:6px 3px 8px;-webkit-line-clamp:3}.producto-footer{gap:5px}.precio{font-size:17px}
 .precio-etiqueta{font-size:8px;max-width:90px}
 .precio-mayorista{font-size:15px}
-.producto-precio-contenedor{gap:6px}.precio-anterior{font-size:11px}.btn-wpp-producto,.btn-carrito-producto{width:35px;height:35px;font-size:16px}.producto-opciones{font-size:10px;padding:7px 5px;margin:7px 2px 1px}.beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}.beneficio{font-size:11px}.beneficio-icono{font-size:22px}.carrito-panel{width:100%;max-width:100%}}
+.producto-precio-contenedor{gap:12px}.precio-anterior{font-size:11px}.btn-wpp-producto,.btn-carrito-producto{width:35px;height:35px;font-size:16px}.producto-opciones{font-size:10px;padding:7px 5px;margin:7px 2px 1px}.beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}.beneficio{font-size:11px}.beneficio-icono{font-size:22px}.carrito-panel{width:100%;max-width:100%}}
 @media(max-width:400px){.marca-megatodo{width:112px}.logo-letra{font-size:25px;letter-spacing:-3px}.eslogan{font-size:7px}.buscador-header input{font-size:11px}.producto-imagen{height:135px}.btn-wpp-producto,.btn-carrito-producto{width:32px;height:32px;font-size:15px}}
 </style>
 </head>
