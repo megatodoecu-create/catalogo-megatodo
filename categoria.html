@@ -405,7 +405,7 @@ function mostrarProductos(lista){
   p["Precio 2 Mayorista"],
   p["Precio 2"],
   p["Precio2"],
-  p["Precio mayorista"]
+  p["Mayor"]
 ].find(v => String(v ?? "").trim() !== "") ?? "";
 
 const tienePrecioMayorista = String(precioMayoristaRaw).trim() !== "";
@@ -453,7 +453,7 @@ const precioMayorista = tienePrecioMayorista
   ${tienePrecioMayorista ? `
     <div class="producto-precio-bloque">
       <span class="precio-etiqueta precio-etiqueta-mayorista">
-        PRECIO MAYORISTA
+        MAYOR
       </span>
 
       <span class="precio precio-mayorista">
