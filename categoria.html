@@ -71,7 +71,47 @@
   color:var(--morado);
   font-size:18px;
 }.precio{color:var(--rosa);font-size:20px;font-weight:900}.precio-anterior{color:#8990a7;font-size:13px;text-decoration:line-through;margin-left:6px}.precio-desde{display:block;font-size:11px;color:#777;font-weight:bold;margin-bottom:2px}.producto-variante-resumen{font-size:11px;color:#687084;margin-top:3px;line-height:1.25}.producto-opciones{display:block;margin:9px 4px 1px;padding:8px 9px;border-radius:10px;background:#fff1f7;color:var(--rosa);font-size:12px;font-weight:bold;text-align:center;text-decoration:none;border:1px solid #f7d2e3;transition:.2s}.producto-opciones:hover{background:#fde4ef}.botones-producto{display:flex;align-items:center;gap:7px}.btn-wpp-producto,.btn-carrito-producto{width:38px;height:38px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;text-decoration:none;font-size:18px;cursor:pointer;flex-shrink:0;transition:.2s}.btn-wpp-producto{background:#20c968}.btn-carrito-producto{background:linear-gradient(135deg,var(--celeste),var(--turquesa))}.btn-wpp-producto:hover,.btn-carrito-producto:hover{transform:scale(1.1)}
-.sin-productos{text-align:center;padding:55px 20px;color:#777}.sin-productos-icono{font-size:55px;margin-bottom:12px}.sin-productos h3{margin:0 0 8px;color:var(--azul)}.sin-productos p{margin:0;font-size:14px}
+
+/* AJUSTE DE PRECIOS PARA COMPUTADORA */
+@media(min-width:651px){
+
+  .producto-precio-contenedor{
+    gap:8px;
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+
+  .producto-precio-bloque{
+    flex:1 1 0;
+    min-width:0;
+    gap:3px;
+  }
+
+  .precio-etiqueta{
+    font-size:8px;
+    line-height:1.2;
+    max-width:100%;
+    white-space:normal;
+  }
+
+  .precio{
+    font-size:19px;
+    line-height:1.15;
+  }
+
+  .precio-mayorista{
+    font-size:18px;
+    line-height:1.15;
+  }
+
+  .producto-footer{
+    gap:7px;
+    align-items:flex-end;
+  }
+
+}
+
+  .sin-productos{text-align:center;padding:55px 20px;color:#777}.sin-productos-icono{font-size:55px;margin-bottom:12px}.sin-productos h3{margin:0 0 8px;color:var(--azul)}.sin-productos p{margin:0;font-size:14px}
 .beneficios{width:100%;margin-top:10px;padding:16px 25px;background:linear-gradient(90deg,#fff0f8,#f6efff,#ecfbfa);display:flex;align-items:center;justify-content:center;gap:55px;border-top:1px solid #f9d8e9}.beneficio{display:flex;align-items:center;gap:9px;color:#1460ad;font-size:13px;font-weight:bold}.beneficio-icono{color:var(--rosa);font-size:27px}.horario{max-width:650px;margin:25px auto 50px;padding:20px;border-radius:18px;background:white;box-shadow:0 5px 18px rgba(0,0,0,.07);border:1px solid #f5dce8}.horario h2{text-align:center;margin:0 0 15px;color:var(--rosa);font-size:20px}.fila{display:flex;justify-content:space-between;padding:10px 5px;border-bottom:1px solid #eee;font-size:14px}.fila:last-child{border-bottom:0}.fila strong{color:var(--rosa)}
 .btn-wpp-flotante{position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#20c968;color:white;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 5px 16px rgba(0,0,0,.20);z-index:9998}.btn-wpp-flotante:hover{transform:scale(1.08)}#btnArriba{position:fixed;bottom:20px;left:20px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--morado),var(--rosa));color:white;display:none;align-items:center;justify-content:center;font-size:20px;cursor:pointer;z-index:9998}
 .carrito-overlay{position:fixed;inset:0;background:rgba(0,0,0,.30);opacity:0;visibility:hidden;transition:.3s;z-index:10000}.carrito-overlay.abierto{opacity:1;visibility:visible}.carrito-panel{position:fixed;top:0;right:0;width:390px;max-width:94%;height:100vh;background:white;z-index:10001;transform:translateX(100%);transition:transform .35s ease;box-shadow:-8px 0 30px rgba(0,0,0,.18);display:flex;flex-direction:column}.carrito-panel.abierto{transform:translateX(0)}.carrito-header{min-height:68px;padding:15px 18px;background:linear-gradient(135deg,var(--rosa),var(--morado),var(--celeste));color:white;display:flex;align-items:center;justify-content:space-between}.carrito-titulo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:bold}.carrito-titulo-icono{font-size:28px}.cerrar-carrito{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:white;font-size:28px;cursor:pointer}.carrito-contenido{flex:1;overflow-y:auto;padding:10px 16px}.carrito-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eee}.carrito-item-imagen{width:80px;height:80px;min-width:80px;border-radius:11px;overflow:hidden;background:#fafafa;display:flex;align-items:center;justify-content:center}.carrito-item-imagen img{width:100%;height:100%;object-fit:contain}.carrito-item-info{flex:1;min-width:0}.carrito-item-nombre{font-size:14px;font-weight:bold;line-height:1.25;margin-bottom:5px}.carrito-item-precio{font-size:16px;font-weight:bold;color:var(--azul)}.carrito-item-cantidad{display:flex;align-items:center;gap:9px;margin-top:8px}.cantidad-btn{width:29px;height:29px;border:0;border-radius:50%;background:#fff0f7;color:var(--rosa);font-size:19px;font-weight:bold;cursor:pointer}.cantidad-numero{min-width:18px;text-align:center;font-size:14px;font-weight:bold}.eliminar-item{border:0;background:none;color:#ff3d42;font-size:18px;cursor:pointer}.carrito-vacio{text-align:center;padding:65px 20px;color:#777}.carrito-vacio-icono{font-size:55px;margin-bottom:12px}.carrito-vacio h3{margin:0 0 7px;color:var(--azul)}.carrito-vacio p{margin:0;font-size:13px}.carrito-footer{padding:15px 17px 18px;background:white;border-top:1px solid #eee;box-shadow:0 -4px 14px rgba(0,0,0,.06)}.carrito-total{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.carrito-total-texto{font-size:17px;font-weight:bold}.carrito-total-precio{font-size:23px;font-weight:900;color:var(--rosa)}.btn-wpp-carrito{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;background:#19bf67;color:white;border-radius:11px;text-decoration:none;font-size:15px;font-weight:bold;margin-bottom:10px}.btn-ver-carrito{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:2px solid var(--rosa);background:white;color:var(--rosa);border-radius:11px;text-decoration:none;font-size:14px;font-weight:bold}
