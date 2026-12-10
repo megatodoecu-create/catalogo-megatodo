@@ -77,9 +77,50 @@
 .carrito-overlay{position:fixed;inset:0;background:rgba(0,0,0,.30);opacity:0;visibility:hidden;transition:.3s;z-index:10000}.carrito-overlay.abierto{opacity:1;visibility:visible}.carrito-panel{position:fixed;top:0;right:0;width:390px;max-width:94%;height:100vh;background:white;z-index:10001;transform:translateX(100%);transition:transform .35s ease;box-shadow:-8px 0 30px rgba(0,0,0,.18);display:flex;flex-direction:column}.carrito-panel.abierto{transform:translateX(0)}.carrito-header{min-height:68px;padding:15px 18px;background:linear-gradient(135deg,var(--rosa),var(--morado),var(--celeste));color:white;display:flex;align-items:center;justify-content:space-between}.carrito-titulo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:bold}.carrito-titulo-icono{font-size:28px}.cerrar-carrito{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:white;font-size:28px;cursor:pointer}.carrito-contenido{flex:1;overflow-y:auto;padding:10px 16px}.carrito-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eee}.carrito-item-imagen{width:80px;height:80px;min-width:80px;border-radius:11px;overflow:hidden;background:#fafafa;display:flex;align-items:center;justify-content:center}.carrito-item-imagen img{width:100%;height:100%;object-fit:contain}.carrito-item-info{flex:1;min-width:0}.carrito-item-nombre{font-size:14px;font-weight:bold;line-height:1.25;margin-bottom:5px}.carrito-item-precio{font-size:16px;font-weight:bold;color:var(--azul)}.carrito-item-cantidad{display:flex;align-items:center;gap:9px;margin-top:8px}.cantidad-btn{width:29px;height:29px;border:0;border-radius:50%;background:#fff0f7;color:var(--rosa);font-size:19px;font-weight:bold;cursor:pointer}.cantidad-numero{min-width:18px;text-align:center;font-size:14px;font-weight:bold}.eliminar-item{border:0;background:none;color:#ff3d42;font-size:18px;cursor:pointer}.carrito-vacio{text-align:center;padding:65px 20px;color:#777}.carrito-vacio-icono{font-size:55px;margin-bottom:12px}.carrito-vacio h3{margin:0 0 7px;color:var(--azul)}.carrito-vacio p{margin:0;font-size:13px}.carrito-footer{padding:15px 17px 18px;background:white;border-top:1px solid #eee;box-shadow:0 -4px 14px rgba(0,0,0,.06)}.carrito-total{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.carrito-total-texto{font-size:17px;font-weight:bold}.carrito-total-precio{font-size:23px;font-weight:900;color:var(--rosa)}.btn-wpp-carrito{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;background:#19bf67;color:white;border-radius:11px;text-decoration:none;font-size:15px;font-weight:bold;margin-bottom:10px}.btn-ver-carrito{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:2px solid var(--rosa);background:white;color:var(--rosa);border-radius:11px;text-decoration:none;font-size:14px;font-weight:bold}
 @media(max-width:1000px){.header{min-height:115px;padding:9px 15px;gap:14px}.marca-megatodo{width:245px}.logo-letra{font-size:43px}.productos-grid{grid-template-columns:repeat(3,1fr)}.beneficios{gap:25px}}
 @media(max-width:650px){.header{min-height:105px;padding:7px 9px;gap:7px}.marca-megatodo{width:130px}.logo-megatodo{height:31px}.logo-letra{font-size:29px;letter-spacing:-3px}.eslogan{font-size:8px;margin:2px 0 2px 3px}.sonrisa-megatodo{transform:scale(.60);transform-origin:left top;margin-left:39px;margin-bottom:-2px}.menu-categorias{position:absolute;left:9px;bottom:5px}.btn-menu{height:28px;padding:0 10px;font-size:10px;gap:5px}.btn-menu-icono{font-size:15px}.menu-flecha{font-size:13px}.menu-desplegable{top:34px;width:215px}.buscador-header{margin-left:3px;margin-right:3px}.buscador-header input{height:40px;padding-left:13px;padding-right:47px;font-size:12px}.buscador-header button{width:34px;height:34px;top:3px;right:3px;font-size:16px}.btn-carrito-global{width:45px;height:45px;font-size:22px}#cartCount{min-width:21px;height:21px;font-size:10px}.hero-categoria{min-height:135px;padding:18px 10px}.hero-pequeno{font-size:21px}.hero-grande{font-size:39px}.contenedor-productos{padding:18px 9px 25px}.titulo-productos{font-size:20px;padding:9px 25px}.subtitulo-productos{font-size:12px}.productos-grid{grid-template-columns:repeat(2,1fr);gap:10px}.producto-card{padding:7px;border-radius:13px}.producto-imagen{height:150px}.producto-card h3{font-size:12px;margin:8px 3px 5px}.producto-detalle{font-size:10px;margin:4px 3px}.producto-descripcion{font-size:10px;margin:6px 3px 8px;-webkit-line-clamp:3}.producto-footer{gap:5px}.precio{font-size:17px}
-.precio-etiqueta{font-size:8px;max-width:90px}
-.precio-mayorista{font-size:15px}
-.producto-precio-contenedor{gap:12px}.precio-anterior{font-size:11px}.btn-wpp-producto,.btn-carrito-producto{width:35px;height:35px;font-size:16px}.producto-opciones{font-size:10px;padding:7px 5px;margin:7px 2px 1px}.beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}.beneficio{font-size:11px}.beneficio-icono{font-size:22px}.carrito-panel{width:100%;max-width:100%}}
+
+/* PRECIOS EN TARJETAS PARA CELULARES */
+.producto-precio-contenedor{
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:7px;
+  min-width:0;
+}
+
+.producto-precio-bloque{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+}
+
+.precio-etiqueta{
+  font-size:8px;
+  line-height:1.2;
+  max-width:100%;
+  white-space:normal;
+}
+
+.precio{
+  font-size:17px;
+  line-height:1.1;
+}
+
+.precio-mayorista{
+  font-size:15px;
+  line-height:1.1;
+}
+
+.precio-anterior{
+  font-size:11px;
+}
+
+.producto-footer{
+  align-items:center;
+  gap:5px;
+}
+.btn-wpp-producto,.btn-carrito-producto{width:35px;height:35px;font-size:16px}.producto-opciones{font-size:10px;padding:7px 5px;margin:7px 2px 1px}.beneficios{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}.beneficio{font-size:11px}.beneficio-icono{font-size:22px}.carrito-panel{width:100%;max-width:100%}}
 @media(max-width:400px){.marca-megatodo{width:112px}.logo-letra{font-size:25px;letter-spacing:-3px}.eslogan{font-size:7px}.buscador-header input{font-size:11px}.producto-imagen{height:135px}.btn-wpp-producto,.btn-carrito-producto{width:32px;height:32px;font-size:15px}}
 </style>
 </head>
