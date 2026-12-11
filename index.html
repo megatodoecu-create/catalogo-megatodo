@@ -598,6 +598,7 @@ function convertirCSV(texto) {
    los datos, incluso si el cliente ya escribió una búsqueda.
 ===================================================== */
 
+
 async function cargarCatalogo() {
   const peticiones = await Promise.allSettled([
     fetch(URL_PRODUCTOS, { cache: "no-store" }),
@@ -609,10 +610,18 @@ async function cargarCatalogo() {
     peticiones[0].value.ok
   ) {
     const texto = await peticiones[0].value.text();
-    productos = convertirCSV(texto);
+
+    const todosLosProductos = convertirCSV(texto);
+
+    // Mostrar únicamente los productos marcados con SI
+    productos = todosLosProductos.filter(producto =>
+      String(producto.Publicar ?? "").trim().toUpperCase() === "SI"
+    );
+
     productosCargados = true;
 
-    console.log("Productos cargados:", productos.length);
+    console.log("Productos registrados:", todosLosProductos.length);
+    console.log("Productos publicados:", productos.length);
   } else {
     console.error(
       "No se pudo cargar la hoja Megatodo.",
@@ -647,6 +656,7 @@ async function cargarCatalogo() {
     buscarProductos(buscadorGlobal.value);
   }
 }
+
 
 cargarCatalogo();
 
